@@ -136,7 +136,7 @@ class NamesTest extends MediaWikiIntegrationTestCase {
 					'GU' => 'Guam',
 					'GW' => 'Guinea-Bissau',
 					'GY' => 'Guyana',
-					'HK' => 'Hong Kong',
+					'HK' => 'Hong Kong SAR China',
 					'HM' => 'Heard & McDonald Islands',
 					'HN' => 'Honduras',
 					'HR' => 'Croatia',
@@ -190,7 +190,7 @@ class NamesTest extends MediaWikiIntegrationTestCase {
 					'ML' => 'Mali',
 					'MM' => 'Myanmar',
 					'MN' => 'Mongolia',
-					'MO' => 'Macao',
+					'MO' => 'Macao SAR China',
 					'MP' => 'Northern Mariana Islands',
 					'MQ' => 'Martinique',
 					'MR' => 'Mauritania',
@@ -272,7 +272,7 @@ class NamesTest extends MediaWikiIntegrationTestCase {
 					'TR' => 'Türkiye',
 					'TT' => 'Trinidad & Tobago',
 					'TV' => 'Tuvalu',
-					'TW' => 'Taiwan',
+					'TW' => 'Taiwan, China',
 					'TZ' => 'Tanzania',
 					'UA' => 'Ukraine',
 					'UG' => 'Uganda',
@@ -312,6 +312,62 @@ class NamesTest extends MediaWikiIntegrationTestCase {
 		$names = CountryNames::getNames( 'pt' );
 		$this->assertSame( 'Suécia', $names['SE'], 'Inherited from the CLDR parent locale' );
 		$this->assertSame( 'Arménia', $names['AM'], 'Overridden by the CLDR child locale' );
+	}
+
+	/**
+	 * LocalNames/ takes precedence over the generated CldrMain/ data.
+	 *
+	 * @dataProvider provideOverriddenTerritoryNames
+	 */
+	public function testCountryNamesOverriddenByLocalNames( string $langCode, array $expected ) {
+		$names = CountryNames::getNames( $langCode );
+		foreach ( $expected as $territoryCode => $expectedName ) {
+			$this->assertSame(
+				$expectedName,
+				$names[$territoryCode] ?? null,
+				"Territory $territoryCode for $langCode"
+			);
+		}
+	}
+
+	public static function provideOverriddenTerritoryNames() {
+		return [
+			'en' => [ 'en', [
+				'HK' => 'Hong Kong SAR China',
+				'MO' => 'Macao SAR China',
+				'TW' => 'Taiwan, China',
+			] ],
+			'en-ca' => [ 'en-ca', [
+				'HK' => 'Hong Kong SAR China',
+				'MO' => 'Macao SAR China',
+				'TW' => 'Taiwan, China',
+			] ],
+			'en-gb' => [ 'en-gb', [
+				'HK' => 'Hong Kong SAR China',
+				'MO' => 'Macao SAR China',
+				'TW' => 'Taiwan, China',
+			] ],
+			'zh-hans' => [ 'zh-hans', [
+				'HK' => '中国香港',
+				'MO' => '中国澳门',
+				'TW' => '中国台湾',
+			] ],
+			'zh-hant' => [ 'zh-hant', [
+				'HK' => '中國香港',
+				'MO' => '中國澳門',
+				'TW' => '中國台灣',
+			] ],
+			'yue' => [ 'yue', [
+				'HK' => '中國香港',
+				'MO' => '中國澳門',
+				'TW' => '中國台灣',
+			] ],
+			'yue-hans' => [ 'yue-hans', [
+				'HK' => '中国香港',
+				'MO' => '中国澳门',
+				'TW' => '中国台湾',
+			] ],
+		];
 	}
 
 	/**
